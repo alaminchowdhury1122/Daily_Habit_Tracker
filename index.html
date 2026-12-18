@@ -229,7 +229,7 @@ st=st||{n:5,h:[{i:1,n:"Daily Exercise",k:2},{i:2,n:"Coding",k:1},{i:3,n:"Reading
 const mig=()=>{st.h.forEach(h=>{if(!h.k)h.k=h.i===1?2:1});if(!st.ord){const o=[2,3,4,1],q=h=>{const x=o.indexOf(h.i);return x<0?99:x};st.h.sort((a,b)=>q(a)-q(b));st.ord=1}};mig();
 const save=()=>{try{localStorage.setItem("ht1",JSON.stringify(st))}catch(e){}dirty()};
 const now=new Date(),T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-const monkStart=new Date(2026,11,17),monkDays=90,monkEnd=new Date(monkStart);
+const monkStart=new Date(2026,11,19),monkDays=90,monkEnd=new Date(monkStart);
 monkEnd.setDate(monkStart.getDate()+monkDays-1);
 const monkDate=d=>`${d.getDate()} ${MN[d.getMonth()].slice(0,3).toUpperCase()} ${d.getFullYear()}`;
 let Y=now.getFullYear(),M=now.getMonth(),pt;
