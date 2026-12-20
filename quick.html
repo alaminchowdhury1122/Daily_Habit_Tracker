@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick Log</title>
+<style>
+body{margin:0;background:#1a1030;color:#fff;font:18px sans-serif;padding:16px}
+.c{background:#2a1a50;border-radius:16px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 8px}
+.t{font-size:44px;font-weight:700}
+input{width:45%;font-size:22px;padding:10px;border-radius:10px;border:0}
+button{font-size:20px;padding:12px 18px;border:0;border-radius:10px;margin-left:6px;color:#fff}
+.a{background:#22a559}
+.m{background:#c0392b}
+#s{font-size:14px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="c"><h2>Spend today (taka)</h2><div class="t" id="spend">0</div>
+<input id="spendIn" type="number" inputmode="decimal" placeholder="add">
+<button class="a" onclick="add('spend',1)">Add</button>
+<button class="m" onclick="add('spend',-1)">-</button></div>
+
+<div class="c"><h2>Smoking today</h2><div class="t" id="smoke">0</div>
+<input id="smokeIn" type="number" inputmode="numeric" placeholder="add">
+<button class="a" onclick="add('smoke',1)">Add</button>
+<button class="m" onclick="add('smoke',-1)">-</button></div>
+
+<div id="s"></div>
+<p><button onclick="cfg()" style="background:#444">Setup</button></p>
+
+<script>
+const K='ql1',$=i=>document.getElementById(i);
+let S=JSON.parse(localStorage.getItem(K)||'{"day":"","t":{"spend":0,"smoke":0},"q":[],"url":"","tok":""}');
+const today=()=>new Date().toLocaleDateString('en-CA');
+function roll(){if(S.day!==today()){S.day=today();S.t={spend:0,smoke:0};}}
+function save(){localStorage.setItem(K,JSON.stringify(S));}
+function draw(){
+  roll();
+  $('spend').textContent=S.t.spend;
+  $('smoke').textContent=S.t.smoke;
+  $('s').textContent=S.q.length?S.q.length+' waiting to sync':'synced';
+}
+function cfg(){
+  S.url=prompt('Apps Script URL',S.url)||S.url;
+  S.tok=prompt('Token',S.tok)||S.tok;
+  save();sync();
+}
+function add(k,sg){
+  roll();
+  const v=Number($(k+'In').value);
+  if(!v)return;
+  S.t[k]=Math.max(0,S.t[k]+sg*v);
+  S.q.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),k:k,d:sg*v,day:S.day,ts:new Date().toISOString()});
+  $(k+'In').value='';
+  save();draw();sync();
+}
+async function sync(){
+  if(!S.q.length||!S.url||!S.tok||!navigator.onLine)return;
+  const n=S.q.length;
+  try{
+    const r=await fetch(S.url,{method:'POST',body:JSON.stringify({token:S.tok,action:'quick',events:S.q.slice(0,n)})});
+    const j=await r.json();
+    if(j.ok){S.q.splice(0,n);save();draw();}
+  }catch(e){}
+}
+addEventListener('online',sync);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('quick-sw.js');
+draw();sync();
+</script>
+</body>
+</html>
