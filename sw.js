@@ -1,6 +1,7 @@
 // Habit Tracker service worker. Bump V when you want every device to drop its old cache.
-const V = 'ht-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png'];
+
+const V = 'ht-v3';
+const SHELL = ['./', 'index.html', 'quick.html', 'quick.webmanifest', 'manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,12 +25,13 @@ self.addEventListener('fetch', e => {
 
   if (r.mode === 'navigate') {
     // Online: always the newest index.html. Offline: the saved copy.
+    const page = u.pathname.endsWith('/quick.html') ? 'quick.html' : 'index.html';
     e.respondWith(
       fetch(r).then(res => {
         const copy = res.clone();
-        caches.open(V).then(c => c.put('index.html', copy));
+        caches.open(V).then(c => c.put(page, copy));
         return res;
-      }).catch(() => caches.match('index.html'))
+      }).catch(() => caches.match(page))
     );
     return;
   }

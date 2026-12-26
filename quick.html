@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quick Log</title>
+<link rel="manifest" href="quick.webmanifest">
+<meta name="theme-color" content="#1a1030">
 <style>
 body{margin:0;background:#1a1030;color:#fff;font:18px sans-serif;padding:16px}
 .c{background:#2a1a50;border-radius:16px;padding:16px;margin-bottom:16px}
@@ -66,7 +68,7 @@ async function sync(){
   }catch(e){}
 }
 addEventListener('online',sync);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('quick-sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 draw();sync();
 </script>
 </body>
