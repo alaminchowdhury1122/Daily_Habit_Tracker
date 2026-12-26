@@ -1,6 +1,6 @@
 // Habit Tracker service worker. Bump V when you want every device to drop its old cache.
 
-const V = 'ht-v3';
+const V = 'ht-v4';
 const SHELL = ['./', 'index.html', 'quick.html', 'quick.webmanifest', 'manifest.webmanifest', 'logo.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

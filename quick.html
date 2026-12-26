@@ -38,11 +38,12 @@ let S=JSON.parse(localStorage.getItem(K)||'{"day":"","t":{"spend":0,"smoke":0},"
 const today=()=>new Date().toLocaleDateString('en-CA');
 function roll(){if(S.day!==today()){S.day=today();S.t={spend:0,smoke:0};}}
 function save(){localStorage.setItem(K,JSON.stringify(S));}
+let note='';
 function draw(){
   roll();
   $('spend').textContent=S.t.spend;
   $('smoke').textContent=S.t.smoke;
-  $('s').textContent=S.q.length?S.q.length+' waiting to sync':'synced';
+  $('s').textContent=S.q.length?S.q.length+' waiting to sync':note||'not checked with Drive yet';
 }
 function cfg(){
   S.url=prompt('Apps Script URL',S.url)||S.url;
@@ -58,15 +59,41 @@ function add(k,sg){
   $(k+'In').value='';
   save();draw();sync();
 }
+let busy=false,again=false;
 async function sync(){
-  if(!S.q.length||!S.url||!S.tok||!navigator.onLine)return;
-  const n=S.q.length;
+  draw();
+  if(!S.url||!S.tok){note='tap Setup';draw();return;}
+  if(!navigator.onLine){note='offline';draw();return;}
+  if(busy){again=true;return;}
+  busy=true;
   try{
-    const r=await fetch(S.url,{method:'POST',body:JSON.stringify({token:S.tok,action:'quick',events:S.q.slice(0,n)})});
-    const j=await r.json();
-    if(j.ok){S.q.splice(0,n);save();draw();}
-  }catch(e){}
+    const n=S.q.length;
+    if(n){
+      const r=await fetch(S.url,{method:'POST',body:JSON.stringify({token:S.tok,action:'quick',events:S.q.slice(0,n)})});
+      const j=await r.json();
+      if(!j.ok)throw new Error(j.err);
+      S.q.splice(0,n);save();
+    }
+    await pull();
+  }catch(e){note='sync failed: '+e.message;}
+  busy=false;draw();
+  if(again){again=false;sync();}
 }
+// show what Drive has for today, plus anything still waiting on this phone
+async function pull(){
+  const r=await fetch(S.url+'?token='+encodeURIComponent(S.tok),{cache:'no-store'});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.err);
+  roll();
+  const p=S.day.split('-'),m=j.data.d[Number(p[0])+'-'+Number(p[1])]||{},v=m.v||{};
+  for(const [k,f] of [['spend','sp'],['smoke','sm']]){
+    const waiting=S.q.filter(x=>x.k===k&&x.day===S.day).reduce((a,x)=>a+x.d,0);
+    S.t[k]=Math.max(0,(Number((v[f]||{})[Number(p[2])])||0)+waiting);
+  }
+  save();
+  note='synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
 addEventListener('online',sync);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 draw();sync();

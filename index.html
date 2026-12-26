@@ -459,6 +459,17 @@ $("#rs").onclick=async()=>{
  catch(e){alert("Could not read from Drive here. Download latest.json from the HabitBackup folder and use Import backup.")}};
 if(LS("ht_url")&&LS("ht_tok")){setSy("Cloud sync is on.");if(LS("ht_dirty")==="1")sched()}
 render();play();
+// Auto-pull: show phone entries without pressing Restore. Unsent changes here are never replaced.
+async function pull(){
+ const u=LS("ht_url"),k=LS("ht_tok");if(!u||!k||LS("ht_dirty")==="1")return;
+ const before=JSON.stringify(st);
+ try{const r=await fetch(u+"?token="+encodeURIComponent(k),{cache:"no-store"}),j=await r.json();
+  if(LS("ht_dirty")==="1"||JSON.stringify(st)!==before)return;
+  if(j&&j.ok&&j.data&&j.data.h&&j.data.d&&JSON.stringify(j.data)!==before){st=j.data;mig();SS("ht1",JSON.stringify(st));render();setSy("Updated from Drive \u2713")}}
+ catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
+pull();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
