@@ -55,4 +55,4 @@ Plain HTML, CSS and JavaScript. Google Apps Script for sync. No dependencies.
 
 ## Author
 
-*Built with discipline by* **Mr. Chowdhury**
+*Built with discipline by* **𝑀𝓇. 𝒞𝒽𝑜𝓌𝒹𝒽𝓊𝓇𝓎**
