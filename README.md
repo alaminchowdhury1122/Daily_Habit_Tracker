@@ -2,6 +2,8 @@
 
 A single-page habit tracker that runs in your browser, installs on your phone like an app, and can back up to Google Drive. No framework, no build step.
 
+**Live demo:** [alaminchowdhury1122.github.io/Daily_Habit_Tracker](https://alaminchowdhury1122.github.io/Daily_Habit_Tracker/)
+
 ## Features
 
 - Monthly grid with a tick box for every habit and every day
